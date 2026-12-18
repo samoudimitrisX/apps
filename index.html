@@ -9,8 +9,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f4f1ea;--card:#fff;--ink:#1f2a37;--soft:#5b6472;--line:#e3dccb;--chip:#e8e1d1;--acc:#1f5fd6;--onacc:#fff;--warn:#b45309;--ok:#15803d;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
-@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#202329;--ink:#eef0f3;--soft:#a7adb7;--line:#30343b;--chip:#2b2f36;--acc:#8db6ff;--onacc:#0f1d36;--warn:#f0b35a;--ok:#6fd49a;--shadow:none}}
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1f2a37;--soft:#5b6472;--line:#e3dccb;--chip:#e8e1d1;--acc:#1f5fd6;--onacc:#fff;--warn:#b45309;--ok:#15803d;--bad:#b91c1c;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#202329;--ink:#eef0f3;--soft:#a7adb7;--line:#30343b;--chip:#2b2f36;--acc:#8db6ff;--onacc:#0f1d36;--warn:#f0b35a;--ok:#6fd49a;--bad:#f87171;--shadow:none}}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
@@ -25,7 +25,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + 
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:0;border-radius:999px;padding:7px 12px;background:var(--chip);cursor:pointer;white-space:nowrap;font-size:14px}
 .chip.on{background:var(--acc);color:var(--onacc);font-weight:600}
-main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;margin:0 auto}
+main{padding:12px 14px calc(90px + env(safe-area-inset-bottom));max-width:900px;margin:0 auto}
 .status{font-size:13px;color:var(--soft);margin:2px 2px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cat{margin:18px 2px 8px;font-size:13px;font-weight:700;color:var(--soft);text-transform:none;display:flex;justify-content:space-between}
 .grid{display:grid;gap:10px;grid-template-columns:1fr}
@@ -63,6 +63,20 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
 .tile .tn{font-size:13px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .tv{font-size:11.5px;color:var(--soft)}
 .card.flash{outline:3px solid var(--acc);outline-offset:2px;transition:outline-color 1.2s}
+.star.del{font-size:17px;margin-right:0;opacity:.7}.star.del:hover{opacity:1}
+.btn.danger{background:var(--bad);color:#fff}
+.tag.mrg{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border:0;cursor:pointer;font:inherit;font-size:11.5px;font-weight:700}
+.pick{width:26px;height:26px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center;flex:none;font-weight:800;font-size:15px;color:transparent;margin-top:7px}
+.card.sel{outline:2px solid var(--acc);outline-offset:-1px}
+.card.sel .pick{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.selmode .card{cursor:pointer}
+.selmode .card .acts,.selmode .card .more,.selmode .card .vers,.selmode .card .star,.selmode .card .tag.mrg{pointer-events:none;opacity:.45}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.selbar.open{display:flex}
+.selbar .n{flex:1;font-weight:600;font-size:14px}
+.ib.on{background:var(--acc);color:var(--onacc)}
+.dlist{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.dlist code{font-size:12px}
 .empty{text-align:center;color:var(--soft);padding:50px 20px}
 .empty h2{color:var(--ink);font-size:20px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
@@ -76,8 +90,10 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
 .panel .acts{justify-content:flex-end}
 .hint{font-size:12.5px;color:var(--soft);margin-top:8px;line-height:1.45}
 .hint code{background:var(--chip);border-radius:5px;padding:1px 4px;word-break:break-all}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);background:#111827;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;transition:transform .25s;z-index:40;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(calc(100% + 40px));background:#111827;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;transition:transform .25s;z-index:40;max-width:92vw}
 .toast.show{transform:translateX(-50%) translateY(0)}
+.selmode .toast,body:has(.sheet.open) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-200%)}
+.selmode .toast.show,body:has(.sheet.open) .toast.show{transform:translateX(-50%) translateY(0)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--soft);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -86,6 +102,7 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
 <header>
   <div class="top">
     <h1>Apps</h1>
+    <button class="ib" id="bMerge" title="Ένωση εφαρμογών" aria-label="Ένωση εφαρμογών" aria-pressed="false">⊕</button>
     <button class="ib" id="bRefresh" title="Ανανέωση" aria-label="Ανανέωση">⟳</button>
     <button class="ib" id="bSettings" title="Ρυθμίσεις" aria-label="Ρυθμίσεις">⚙</button>
   </div>
@@ -123,6 +140,31 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
   </div>
 </div></div>
 
+<div class="selbar" id="selbar"><span class="n" id="selN"></span><button class="btn" id="selCancel">Άκυρο</button><button class="btn pri" id="selGo">Ένωσέ τα</button></div>
+
+<div class="sheet" id="shMerge"><div class="panel">
+  <h3>⊕ Ένωση σε μία εφαρμογή</h3>
+  <ol class="dlist" id="mList"></ol>
+  <label>Όνομα της νέας (αν το ξέρεις)</label>
+  <input id="mName" autocomplete="off" placeholder="π.χ. Θεμελιώσεις">
+  <label>Τι άλλο θέλεις;</label>
+  <textarea id="mText" placeholder="π.χ. κοινή είσοδος από το Excel του SCIA, μία έκθεση για όλα…"></textarea>
+  <div class="hint">Ανοίγει νέα συζήτηση στο Claude με όλα τα στοιχεία (φάκελοι, συζητήσεις, links). Οι εφαρμογές σημαδεύονται «σε ένωση» και, όταν φτιαχτεί η νέα, «ενώθηκε». Δεν σβήνεται τίποτα.</div>
+  <div class="acts" style="margin-top:14px">
+    <button class="btn" id="mClose">Άκυρο</button>
+    <button class="btn pri" id="mGo">Άνοιγμα στο Claude</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="shDel"><div class="panel">
+  <h3 id="dTitle"></h3>
+  <div id="dBody"></div>
+  <div class="acts" style="margin-top:14px">
+    <button class="btn" id="dClose">Άκυρο</button>
+    <button class="btn danger" id="dGo">Διαγραφή</button>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -130,7 +172,7 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
 const $ = s => document.querySelector(s);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 const DEFAULT_KEY = "vbhba0mc5kar99u";
-const S = { cfg: Object.assign({ appKey: DEFAULT_KEY, root: "/Apps/2026-12-04" }, LS.get("hub.cfg", {})), auth: LS.get("hub.auth", null), cache: LS.get("hub.cache", null), cat: LS.get("hub.cat", "all"), fav: LS.get("hub.fav", []), q: "", online: {}, apps: [], busy: false, demo: /[?&]demo\b/.test(location.search) };
+const S = { cfg: Object.assign({ appKey: DEFAULT_KEY, root: "/Apps/2026-12-04" }, LS.get("hub.cfg", {})), auth: LS.get("hub.auth", null), cache: LS.get("hub.cache", null), cat: LS.get("hub.cat", "all"), fav: LS.get("hub.fav", []), q: "", online: {}, apps: [], busy: false, sel: null, demo: /[?&]demo\b/.test(location.search) };
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
 const COLORS = ["#1f5fd6", "#0f766e", "#b45309", "#7c3aed", "#be123c", "#15803d", "#0369a1", "#a16207"];
 function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), ms); }
@@ -180,6 +222,20 @@ async function content(path, arg) {
   if (!r.ok) { const t = await r.text(); throw new Error(t.slice(0, 200) || ("HTTP " + r.status)); }
   return r.blob();
 }
+// text file read-modify-write, guarded by the file's rev
+async function editText(path, fn) {
+  for (let tryNo = 0; tryNo < 2; tryNo++) {
+    let rev = null, text = null;
+    try { rev = (await api("files/get_metadata", { path })).rev; text = await (await content("files/download", { path })).text(); }
+    catch (e) { if (!/not_found/.test(e.message)) throw e; }
+    const out = fn(text); if (out == null || out === text) return false;
+    const r = await fetch("https://content.dropboxapi.com/2/files/upload", { method: "POST", headers: { Authorization: "Bearer " + await token(), "Content-Type": "application/octet-stream", "Dropbox-API-Arg": JSON.stringify({ path, mode: rev ? { ".tag": "update", update: rev } : "add", mute: true }).replace(/[\u007f-\uffff]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")) }, body: new Blob([out]) });
+    if (r.ok) return true;
+    const t = await r.text(); if (tryNo === 0 && /conflict/.test(t)) continue;
+    throw new Error(t.slice(0, 200) || ("HTTP " + r.status));
+  }
+}
+const isScope = e => /missing_scope|required scope/i.test(e && e.message || "");
 async function listAll(root) {
   let j = await api("files/list_folder", { path: root, recursive: true, limit: 2000 }), out = j.entries;
   while (j.has_more) { j = await api("files/list_folder/continue", { cursor: j.cursor }); out = out.concat(j.entries); }
@@ -269,8 +325,9 @@ async function refresh(quiet) {
 function model() { if (!S.cache) { S.apps = []; S.cats = []; render(); return; } const m = build(S.cache.entries, S.cfg.root, S.cache.desc || {}); addExtra(m, S.cache.extra); S.apps = m.apps; S.cats = m.cats; render(); }
 // apps kept outside the folder (online pages, artifacts, apps that still live only in a Claude chat or Project)
 function addExtra(m, extra) {
-  const short = (extra && extra.short) || {};
-  for (const a of m.apps) a.short = short[a.name] || "";
+  const short = (extra && extra.short) || {}, merged = (extra && extra.merged) || {}, merging = (extra && extra.merging) || [];
+  const mark = a => { a.short = short[a.name] || ""; a.mergedInto = merged[a.name] || ""; a.merging = !a.mergedInto && merging.some(g => (g.apps || []).includes(a.name)); };
+  for (const a of m.apps) mark(a);
   const list = extra && Array.isArray(extra.apps) ? extra.apps : [];
   for (const x of list) {
     if (!x || !x.name) continue;
@@ -279,7 +336,7 @@ function addExtra(m, extra) {
     const cat = x.cat || "5 Γραφείο";
     if (!m.cats.some(c => c.id === cat)) { m.cats.push({ id: cat, title: cat.replace(/^\d+\s*/, "") }); m.cats.sort((a, b) => a.id.localeCompare(b.id, "el", { numeric: true })); }
     const v = { path: null, folder: x.name, date: x.date || null, ver: x.ver || null, m: "", main: null, files: [], size: 0, single: false, desc: x.desc || "", virtual: true };
-    m.apps.push({ id: cat + "|" + norm(x.name), short: short[x.name] || "", cat, name: x.name, versions: [v], latest: v, when: x.date || "", desc: x.desc || "", url: x.url || null, chat: x.chat || null, where: x.where || "", virtual: true });
+    m.apps.push({ id: cat + "|" + norm(x.name), short: short[x.name] || "", mergedInto: merged[x.name] || "", merging: !merged[x.name] && merging.some(g => (g.apps || []).includes(x.name)), cat, name: x.name, versions: [v], latest: v, when: x.date || "", desc: x.desc || "", url: x.url || null, chat: x.chat || null, where: x.where || "", virtual: true });
   }
 }
 
@@ -323,6 +380,12 @@ function render() {
     html += `<div class="cat"><span>${esc(c.title)}</span><span>${items.length}</span></div><div class="grid">${items.map(card).join("")}</div>`;
   }
   list.innerHTML = html;
+  document.body.classList.toggle("selmode", !!S.sel); updSel();
+}
+function updSel() {
+  const on = !!S.sel, n = on ? S.sel.length : 0;
+  $("#selbar").classList.toggle("open", on); $("#bMerge").classList.toggle("on", on); $("#bMerge").setAttribute("aria-pressed", on);
+  if (on) { $("#selN").textContent = n ? `Επιλεγμένες: ${n}` : "Διάλεξε 2 ή περισσότερες"; $("#selGo").disabled = n < 2; }
 }
 function iconFor(a) { let h = 0; for (const ch of a.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const letters = a.name.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="ico" style="background:${COLORS[h % COLORS.length]}">${esc(letters || "•")}</div>`; }
 function tile(a) { const v = a.latest; return `<div class="tile" data-tile="${esc(a.id)}">${iconFor(a)}<div class="tn">${esc(a.name)}</div><div class="tv">${v.ver ? "v" + esc(v.ver) : fmtDate(a.when)}</div></div>`; }
@@ -330,11 +393,12 @@ function onlineOf(a) { return a.url || S.online[norm(a.name)] || null; }
 function card(a) {
   const v = a.latest, web = !!(onlineOf(a) || v.main), id = esc(a.id);
   const older = a.versions.slice(1);
-  return `<div class="card" data-id="${id}">
-    <div class="row1">${iconFor(a)}<div style="flex:1;min-width:0">
+  const sel = S.sel && S.sel.includes(a.id);
+  return `<div class="card${sel ? " sel" : ""}" data-id="${id}"${S.sel ? ` role="checkbox" aria-checked="${!!sel}" tabindex="0"` : ""}>
+    <div class="row1">${S.sel ? `<span class="pick" aria-hidden="true">✓</span>` : ""}${iconFor(a)}<div style="flex:1;min-width:0">
       <div class="name">${esc(a.name)}</div>
-      <div class="meta">${v.ver ? `<span class="tag">v${esc(v.ver)}</span>` : ""}${a.when ? `<span>${fmtDate(a.when)}</span>` : ""}${a.virtual && !web ? "" : `<span class="tag ${web ? "web" : ""}">${web ? "Web" : "PC"}</span>`}${a.virtual ? `<span class="tag warn">${a.chat && !onlineOf(a) ? "μόνο σε συζήτηση" : "εκτός Dropbox"}</span>` : ""}${daysAgo(a.when) <= 3 ? '<span class="tag new">Νέο</span>' : ""}${v.size ? `<span>${fmtSize(v.size)}</span>` : ""}</div>
-    </div><button class="star${S.fav.includes(a.id) ? " on" : ""}" data-act="fav" aria-label="${S.fav.includes(a.id) ? "Αφαίρεση από τα αγαπημένα" : "Στα αγαπημένα"}">${S.fav.includes(a.id) ? "★" : "☆"}</button></div>
+      <div class="meta">${v.ver ? `<span class="tag">v${esc(v.ver)}</span>` : ""}${a.when ? `<span>${fmtDate(a.when)}</span>` : ""}${a.virtual && !web ? "" : `<span class="tag ${web ? "web" : ""}">${web ? "Web" : "PC"}</span>`}${a.virtual ? `<span class="tag warn">${a.chat && !onlineOf(a) ? "μόνο σε συζήτηση" : "εκτός Dropbox"}</span>` : ""}${a.mergedInto ? `<button class="tag mrg" data-act="goto" data-to="${esc(a.mergedInto)}">ενώθηκε στο ${esc(a.mergedInto)} →</button>` : a.merging ? '<span class="tag warn">σε ένωση</span>' : ""}${daysAgo(a.when) <= 3 ? '<span class="tag new">Νέο</span>' : ""}${v.size ? `<span>${fmtSize(v.size)}</span>` : ""}</div>
+    </div><button class="star del" data-act="del" aria-label="Διαγραφή ${esc(a.name)}" title="Διαγραφή">🗑</button><button class="star${S.fav.includes(a.id) ? " on" : ""}" data-act="fav" aria-label="${S.fav.includes(a.id) ? "Αφαίρεση από τα αγαπημένα" : "Στα αγαπημένα"}">${S.fav.includes(a.id) ? "★" : "☆"}</button></div>
     ${a.short ? `<div class="what">${esc(a.short)}</div>` : ""}
     ${a.desc && a.short ? `<button class="more" data-act="desc" aria-expanded="false">Λεπτομέρειες</button><div class="desc det">${esc(a.desc)}</div>` : a.desc ? `<div class="desc" data-act="desc">${esc(a.desc)}</div>` : ""}
     <div class="acts">
@@ -406,6 +470,106 @@ async function goClaude() {
   window.open("https://claude.ai/new?q=" + encodeURIComponent(text), "_blank", "noopener");
   $("#shClaude").classList.remove("open");
 }
+// ---------- delete ----------
+let delFor = null;
+function relOf(p) { return p.slice(entriesRoot(S.cfg.root).length + 1); }
+function askDelete(a) {
+  delFor = a; const real = a.versions.filter(v => !v.virtual);
+  $("#dTitle").textContent = `Διαγραφή «${a.name}»;`;
+  $("#dBody").innerHTML = real.length
+    ? `<div class="hint" style="font-size:14px;color:var(--ink)">Σβήνονται από το Dropbox ${real.length === 1 ? "η έκδοση" : `και οι ${real.length} εκδόσεις`}:</div><ul class="dlist">${real.map(v => `<li><code>${esc(relOf(v.path))}</code></li>`).join("")}</ul><div class="hint">Πάνε στα <b>Deleted files</b> του Dropbox (επαναφορά για 30 μέρες). Φεύγει και η γραμμή από το ΠΕΡΙΕΧΟΜΕΝΑ.${a.chat ? " Η συζήτηση στο Claude δεν σβήνεται." : ""}</div>`
+    : `<div class="hint" style="font-size:14px;color:var(--ink)">Φεύγει από τη λίστα του Apps.</div><div class="hint">Δεν έχει αρχεία στο Dropbox· η ${a.chat ? "συζήτηση / το Project" : "σελίδα"} στο Claude δεν σβήνεται.</div>`;
+  $("#dGo").disabled = false; $("#dGo").textContent = "Διαγραφή";
+  $("#shDel").classList.add("open");
+}
+function dropRows(html, keys) {
+  return html.replace(/<tr\b[\s\S]*?<\/tr>/gi, row => {
+    const td = row.match(/<td\b[^>]*>([\s\S]*?)<\/td>/i); if (!td) return row;
+    for (const m of td[1].matchAll(/href="([^"]+)"/gi)) {
+      let h = m[1].replace(/&amp;/g, "&"); try { h = decodeURIComponent(h); } catch (e) {}
+      const parts = h.replace(/^\.\//, "").split("/").filter(Boolean);
+      if (parts.length && keys.has((parts[0] + "/" + (parts[1] || "")).toLowerCase())) return "";
+    }
+    return row;
+  });
+}
+function dropExtra(x, name) {
+  if (!x) return x;
+  if (Array.isArray(x.apps)) x.apps = x.apps.filter(e => e.name !== name && e.match !== name);
+  if (x.short) delete x.short[name];
+  if (x.merged) { delete x.merged[name]; for (const k in x.merged) if (x.merged[k] === name) delete x.merged[k]; }
+  if (Array.isArray(x.merging)) x.merging = x.merging.map(g => ({ ...g, apps: (g.apps || []).filter(n => n !== name) })).filter(g => g.apps.length > 1);
+  return x;
+}
+async function doDelete() {
+  const a = delFor; if (!a) return;
+  const real = a.versions.filter(v => !v.virtual), paths = real.map(v => v.path), root = entriesRoot(S.cfg.root);
+  $("#dGo").disabled = true; $("#dGo").textContent = "Διαγραφή…";
+  try {
+    if (!S.demo) {
+      if (paths.length) {
+        let j = await api("files/delete_batch", { entries: paths.map(p => ({ path: p })) });
+        const job = j.async_job_id;
+        for (let i = 0; j[".tag"] === "async_job_id" || j[".tag"] === "in_progress"; i++) {
+          if (i > 60) throw new Error("Αργεί πολύ — δες το Dropbox");
+          await new Promise(r => setTimeout(r, 700));
+          j = await api("files/delete_batch/check", { async_job_id: job });
+        }
+        if (j[".tag"] === "failed") throw new Error(JSON.stringify(j).slice(0, 160));
+        const bad = (j.entries || []).filter(x => x[".tag"] === "failure" && !/not_found/.test(JSON.stringify(x)));
+        if (bad.length) throw new Error("Δεν σβήστηκαν " + bad.length + ": " + JSON.stringify(bad[0]).slice(0, 120));
+        const keys = new Set(paths.map(p => { const r = relOf(p).split("/"); return (r[0] + "/" + (r[1] || "")).toLowerCase(); }));
+        try { await editText(root + "/ΠΕΡΙΕΧΟΜΕΝΑ.html", t => t == null ? null : dropRows(t, keys)); } catch (e) { toast("Σβήστηκε, αλλά δεν ενημερώθηκε το ΠΕΡΙΕΧΟΜΕΝΑ: " + e.message, 5000); }
+      }
+      await editText(root + "/apps-extra.json", t => { if (t == null) return null; const x = JSON.parse(t), before = JSON.stringify(x); dropExtra(x, a.name); const after = JSON.stringify(x); return after === before ? t : JSON.stringify(x, null, 1); });
+    }
+    // local view
+    const low = paths.map(p => p.toLowerCase());
+    if (S.cache) {
+      S.cache.entries = S.cache.entries.filter(e => !low.some(p => e.p.toLowerCase() === p || e.p.toLowerCase().startsWith(p + "/")));
+      if (S.cache.extra) S.cache.extra = dropExtra(JSON.parse(JSON.stringify(S.cache.extra)), a.name);
+      if (!S.demo) LS.set("hub.cache", S.cache);
+    }
+    S.fav = S.fav.filter(x => x !== a.id); LS.set("hub.fav", S.fav);
+    $("#shDel").classList.remove("open"); const y = window.scrollY; model(); window.scrollTo(0, y);
+    toast(paths.length ? `Διαγράφηκε «${a.name}» · επαναφορά από τα Deleted files του Dropbox` : `Βγήκε από τη λίστα: «${a.name}»`, 4000);
+  } catch (e) {
+    $("#dGo").disabled = false; $("#dGo").textContent = "Διαγραφή";
+    if (isScope(e)) { $("#shDel").classList.remove("open"); needWrite(); }
+    else toast("Δεν έγινε διαγραφή: " + e.message, 6000);
+  }
+}
+function needWrite() {
+  $("#dTitle").textContent = "Χρειάζεται μία άδεια ακόμα";
+  $("#dBody").innerHTML = `<div class="hint" style="font-size:14px;color:var(--ink)">Για διαγραφή και ένωση, η εφαρμογή του Dropbox θέλει το δικαίωμα <code>files.content.write</code>.</div><ol class="dlist"><li>Dropbox App Console → η εφαρμογή σου → <b>Permissions</b> → τσέκαρε <code>files.content.write</code> → <b>Submit</b>.</li><li>Εδώ πάτα «Σύνδεση ξανά».</li></ol>`;
+  $("#dGo").disabled = false; $("#dGo").textContent = "Σύνδεση ξανά"; delFor = null;
+  $("#shDel").classList.add("open");
+}
+
+// ---------- merge ----------
+function toggleSel(on) { S.sel = on ? [] : null; const y = window.scrollY; render(); window.scrollTo(0, y); if (on) toast("Πάτα τις εφαρμογές που θες να ενωθούν", 2200); }
+function openMerge() {
+  const apps = S.sel.map(id => S.apps.find(a => a.id === id)).filter(Boolean);
+  $("#mList").innerHTML = apps.map(a => `<li><b>${esc(a.name)}</b>${a.latest.ver ? " v" + esc(a.latest.ver) : ""}${a.short ? `<br><span style="color:var(--soft)">${esc(a.short)}</span>` : ""}</li>`).join("");
+  $("#mName").value = ""; $("#mText").value = ""; $("#shMerge").classList.add("open");
+}
+async function goMerge() {
+  const apps = S.sel.map(id => S.apps.find(a => a.id === id)).filter(Boolean); if (apps.length < 2) return;
+  const name = $("#mName").value.trim(), want = $("#mText").value.trim(), root = "D:\\Dropbox" + entriesRoot(S.cfg.root).replace(/\//g, "\\");
+  const lines = apps.map((a, i) => { const v = a.latest; const L = [`${i + 1}. ${a.name}${v.ver ? " v" + v.ver : ""}${a.short ? " — " + a.short : ""}`];
+    if (v.path) L.push("   Φάκελος: D:\\Dropbox" + v.path.replace(/\//g, "\\")); if (a.chat) L.push(`   ${a.where || "Συζήτηση"}: ${a.chat}`); if (onlineOf(a)) L.push("   Online: " + onlineOf(a)); return L.join("\n"); });
+  const text = `Ένωσε αυτές τις ${apps.length} εφαρμογές σε ΜΙΑ νέα εφαρμογή που να κάνει ό,τι κάνουν όλες μαζί:\n\n${lines.join("\n")}\n\nΌνομα νέας: ${name || "(πρότεινε εσύ)"}\n${want ? "Τι άλλο θέλω: " + want + "\n" : ""}\nΡώτα με ό,τι χρειάζεσαι πριν τη χτίσεις. Όταν είναι έτοιμη:\n- φάκελος "ΗΗΗΗ-ΜΜ-ΗΗ Όνομα v1" στη σωστή κατηγορία του ${root}, και γραμμή στο ΠΕΡΙΕΧΟΜΕΝΑ.html\n- στο ${root}\\apps-extra.json: "short" (μία γραμμή «τι κάνει») για τη νέα, στο "merged" κάθε παλιό όνομα → όνομα της νέας, και βγάλε αυτή την ομάδα από το "merging". Τις παλιές μην τις σβήσεις.`;
+  try { await navigator.clipboard.writeText(text); } catch (e) {}
+  window.open("https://claude.ai/new?q=" + encodeURIComponent(text), "_blank", "noopener");
+  $("#shMerge").classList.remove("open");
+  const group = { apps: apps.map(a => a.name), into: name, at: new Date().toISOString().slice(0, 10) };
+  try {
+    if (!S.demo) await editText(entriesRoot(S.cfg.root) + "/apps-extra.json", t => { const x = t ? JSON.parse(t) : { apps: [] }; x.merging = (x.merging || []).filter(g => !group.apps.every(n => (g.apps || []).includes(n))); x.merging.push(group); return JSON.stringify(x, null, 1); });
+    if (S.cache) { S.cache.extra = S.cache.extra || { apps: [] }; S.cache.extra.merging = [...(S.cache.extra.merging || []), group]; if (!S.demo) LS.set("hub.cache", S.cache); }
+  } catch (e) { if (isScope(e)) toast("Άνοιξε στο Claude. Για το σημάδι «σε ένωση» χρειάζεται η άδεια files.content.write", 5000); }
+  S.sel = null; model();
+}
+
 document.addEventListener("click", e => {
   const chip = e.target.closest(".chip"); if (chip) { S.cat = chip.dataset.cat; LS.set("hub.cat", S.cat); render(); window.scrollTo({ top: 0 }); return; }
   const t = e.target.closest("[data-tile]");
@@ -418,6 +582,11 @@ document.addEventListener("click", e => {
     if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1500); }
     return;
   }
+  if (S.sel) {
+    const c = e.target.closest(".card"); if (!c) return;
+    const id = c.dataset.id; S.sel = S.sel.includes(id) ? S.sel.filter(x => x !== id) : [...S.sel, id];
+    c.classList.toggle("sel", S.sel.includes(id)); c.setAttribute("aria-checked", S.sel.includes(id)); updSel(); return;
+  }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const cardEl = b.closest(".card"); const a = cardEl && S.apps.find(x => x.id === cardEl.dataset.id); if (!a) return;
   const v = a.versions[+(b.dataset.v || 0)] || a.latest, act = b.dataset.act;
@@ -426,6 +595,8 @@ document.addEventListener("click", e => {
   else if (act === "share") doShare(a, v);
   else if (act === "claude") openClaude(a);
   else if (act === "chat") window.open(a.chat, "_blank", "noopener");
+  else if (act === "del") askDelete(a);
+  else if (act === "goto") { const to = S.apps.find(x => x.name === b.dataset.to); if (!to) { toast("Η νέα δεν βρέθηκε ακόμα — πάτα ⟳"); return; } S.cat = "all"; S.q = ""; $("#q").value = ""; render(); const c = [...document.querySelectorAll(".card")].find(x => x.dataset.id === to.id); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1500); } }
   else if (act === "fav") { S.fav = S.fav.includes(a.id) ? S.fav.filter(x => x !== a.id) : [...S.fav, a.id]; LS.set("hub.fav", S.fav); const y = window.scrollY; render(); window.scrollTo(0, y); toast(S.fav.includes(a.id) ? "★ Στα αγαπημένα" : "Βγήκε από τα αγαπημένα", 1500); }
   else if (act === "vers") { const el = cardEl.querySelector(".vers"); el.classList.toggle("open"); b.textContent = el.classList.contains("open") ? `Απόκρυψη εκδόσεων ▴` : `Παλιότερες εκδόσεις (${a.versions.length - 1}) ▾`; }
   else if (act === "desc") { if (b.classList.contains("more")) { const d = b.nextElementSibling, o = d.classList.toggle("open"); b.setAttribute("aria-expanded", o); b.textContent = o ? "Λιγότερα" : "Λεπτομέρειες"; } else b.classList.toggle("open"); }
@@ -435,7 +606,7 @@ $("#bRefresh").onclick = () => S.auth || S.demo ? refresh() : dbxConnect();
 $("#bSettings").onclick = () => openSettings();
 function openSettings() {
   $("#sKey").value = S.cfg.appKey || ""; $("#sRoot").value = S.cfg.root;
-  $("#sHint").innerHTML = `${S.auth ? "✅ Συνδεδεμένο." : "Δεν έχει συνδεθεί."}<br>Στο Dropbox App Console, στην εφαρμογή του App key: <b>Permission type: Full Dropbox</b>, δικαιώματα <code>files.metadata.read</code>, <code>files.content.read</code>, <code>sharing.write</code>, και στα <b>Redirect URIs</b>:<br><code>${esc(REDIRECT)}</code>`;
+  $("#sHint").innerHTML = `${S.auth ? "✅ Συνδεδεμένο." : "Δεν έχει συνδεθεί."}<br>Στο Dropbox App Console, στην εφαρμογή του App key: <b>Permission type: Full Dropbox</b>, δικαιώματα <code>files.metadata.read</code>, <code>files.content.read</code>, <code>files.content.write</code> (για διαγραφή / ένωση), <code>sharing.write</code>, και στα <b>Redirect URIs</b>:<br><code>${esc(REDIRECT)}</code>`;
   $("#sOut").style.display = S.auth ? "" : "none";
   $("#shSettings").classList.add("open");
 }
@@ -446,6 +617,14 @@ $("#sClose").onclick = () => { const oldRoot = S.cfg.root; saveCfg(); $("#shSett
 $("#sOut").onclick = () => { S.auth = null; S.cache = null; LS.del("hub.auth"); LS.del("hub.cache"); $("#shSettings").classList.remove("open"); render(); toast("Αποσυνδέθηκε"); };
 $("#cClose").onclick = () => $("#shClaude").classList.remove("open");
 $("#cGo").onclick = goClaude;
+$("#bMerge").onclick = () => toggleSel(!S.sel);
+$("#selCancel").onclick = () => toggleSel(false);
+$("#selGo").onclick = openMerge;
+$("#mClose").onclick = () => $("#shMerge").classList.remove("open");
+$("#mGo").onclick = goMerge;
+$("#dClose").onclick = () => $("#shDel").classList.remove("open");
+$("#dGo").onclick = () => delFor ? doDelete() : dbxConnect();
+document.addEventListener("keydown", e => { if (S.sel && (e.key === " " || e.key === "Enter") && e.target.classList && e.target.classList.contains("card")) { e.preventDefault(); e.target.click(); } if (e.key === "Escape") { for (const sh of document.querySelectorAll(".sheet.open")) sh.classList.remove("open"); } });
 for (const sh of document.querySelectorAll(".sheet")) sh.addEventListener("click", e => { if (e.target === sh) sh.classList.remove("open"); });
 
 (async function init() {
