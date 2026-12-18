@@ -37,13 +37,14 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
 .meta{font-size:13px;color:var(--soft);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--chip);color:var(--soft)}
 .tag.web{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .tag.new{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .desc{font-size:13.5px;color:var(--soft);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .desc.open{-webkit-line-clamp:unset}
 .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .btn{border:0;border-radius:10px;padding:8px 12px;background:var(--chip);cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;min-height:38px}
 .btn.pri{background:var(--acc);color:var(--onacc)}
-@media (max-width:440px){.btn .lbl{display:none}.btn[data-act=dl],.btn[data-act=share]{min-width:46px;justify-content:center}}
+@media (max-width:440px){.btn .lbl{display:none}.btn[data-act=dl],.btn[data-act=share],.btn[data-act=chat]{min-width:46px;justify-content:center}}
 .btn:disabled{opacity:.5}
 .vers{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;display:none}
 .vers.open{display:block}
@@ -249,19 +250,33 @@ async function loadOnline() { try { const r = await fetch("online.json", { cache
 async function refresh(quiet) {
   if (S.busy) return; S.busy = true; setStatus(); 
   try {
-    let entries, desc = {};
-    if (S.demo) { entries = await (await fetch("demo.json")).json(); try { desc = parseDesc(await (await fetch("demo-periexomena.html")).text()); } catch (e) {} }
+    let entries, desc = {}, extra = null;
+    if (S.demo) { entries = await (await fetch("demo.json")).json(); try { desc = parseDesc(await (await fetch("demo-periexomena.html")).text()); } catch (e) {} try { extra = await (await fetch("demo-extra.json")).json(); } catch (e) {} }
     else {
       entries = await listAll(S.cfg.root);
       try { const b = await content("files/download", { path: entriesRoot(S.cfg.root) + "/ΠΕΡΙΕΧΟΜΕΝΑ.html" }); desc = parseDesc(await b.text()); } catch (e) {}
+      try { const b = await content("files/download", { path: entriesRoot(S.cfg.root) + "/apps-extra.json" }); extra = JSON.parse(await b.text()); } catch (e) {}
     }
-    S.cache = { at: Date.now(), entries, desc }; if (!S.demo) LS.set("hub.cache", S.cache);
+    S.cache = { at: Date.now(), entries, desc, extra }; if (!S.demo) LS.set("hub.cache", S.cache);
     model(); if (!quiet) toast("Ενημερώθηκε");
   } catch (e) {
     if (e.message !== "not-connected") toast(/path\/not_found/.test(e.message) ? "Δεν βρέθηκε ο φάκελος " + S.cfg.root : e.status === 401 || /scope|missing_scope/.test(e.message) ? "Το App key δεν έχει δικαίωμα ανάγνωσης — δες τις Ρυθμίσεις" : "Σφάλμα: " + e.message, 5000);
   } finally { S.busy = false; setStatus(); }
 }
-function model() { if (!S.cache) { S.apps = []; S.cats = []; render(); return; } const m = build(S.cache.entries, S.cfg.root, S.cache.desc || {}); S.apps = m.apps; S.cats = m.cats; render(); }
+function model() { if (!S.cache) { S.apps = []; S.cats = []; render(); return; } const m = build(S.cache.entries, S.cfg.root, S.cache.desc || {}); addExtra(m, S.cache.extra); S.apps = m.apps; S.cats = m.cats; render(); }
+// apps kept outside the folder (online pages, artifacts, apps that still live only in a Claude chat or Project)
+function addExtra(m, extra) {
+  const list = extra && Array.isArray(extra.apps) ? extra.apps : [];
+  for (const x of list) {
+    if (!x || !x.name) continue;
+    let g = m.apps.find(a => norm(a.name) === norm(x.name) || (x.match && norm(a.name) === norm(x.match)));
+    if (g) { if (x.url) g.url = x.url; if (x.chat) { g.chat = x.chat; g.where = x.where || ""; } if (!g.desc && x.desc) g.desc = x.desc; continue; }
+    const cat = x.cat || "5 Γραφείο";
+    if (!m.cats.some(c => c.id === cat)) { m.cats.push({ id: cat, title: cat.replace(/^\d+\s*/, "") }); m.cats.sort((a, b) => a.id.localeCompare(b.id, "el", { numeric: true })); }
+    const v = { path: null, folder: x.name, date: x.date || null, ver: x.ver || null, m: "", main: null, files: [], size: 0, single: false, desc: x.desc || "", virtual: true };
+    m.apps.push({ id: cat + "|" + norm(x.name), cat, name: x.name, versions: [v], latest: v, when: x.date || "", desc: x.desc || "", url: x.url || null, chat: x.chat || null, where: x.where || "", virtual: true });
+  }
+}
 
 // ---------- view ----------
 const fmtDate = d => { if (!d) return ""; const [y, m, dd] = d.slice(0, 10).split("-"); return `${+dd}/${+m}/${y.slice(2)}`; };
@@ -306,20 +321,21 @@ function render() {
 }
 function iconFor(a) { let h = 0; for (const ch of a.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const letters = a.name.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase(); return `<div class="ico" style="background:${COLORS[h % COLORS.length]}">${esc(letters || "•")}</div>`; }
 function tile(a) { const v = a.latest; return `<div class="tile" data-tile="${esc(a.id)}">${iconFor(a)}<div class="tn">${esc(a.name)}</div><div class="tv">${v.ver ? "v" + esc(v.ver) : fmtDate(a.when)}</div></div>`; }
-function onlineOf(a) { return S.online[norm(a.name)] || null; }
+function onlineOf(a) { return a.url || S.online[norm(a.name)] || null; }
 function card(a) {
   const v = a.latest, web = !!(onlineOf(a) || v.main), id = esc(a.id);
   const older = a.versions.slice(1);
   return `<div class="card" data-id="${id}">
     <div class="row1">${iconFor(a)}<div style="flex:1;min-width:0">
       <div class="name">${esc(a.name)}</div>
-      <div class="meta">${v.ver ? `<span class="tag">v${esc(v.ver)}</span>` : ""}${a.when ? `<span>${fmtDate(a.when)}</span>` : ""}<span class="tag ${web ? "web" : ""}">${web ? "Web" : "PC"}</span>${daysAgo(a.when) <= 3 ? '<span class="tag new">Νέο</span>' : ""}${v.size ? `<span>${fmtSize(v.size)}</span>` : ""}</div>
+      <div class="meta">${v.ver ? `<span class="tag">v${esc(v.ver)}</span>` : ""}${a.when ? `<span>${fmtDate(a.when)}</span>` : ""}${a.virtual && !web ? "" : `<span class="tag ${web ? "web" : ""}">${web ? "Web" : "PC"}</span>`}${a.virtual ? `<span class="tag warn">${a.chat && !onlineOf(a) ? "μόνο σε συζήτηση" : "εκτός Dropbox"}</span>` : ""}${daysAgo(a.when) <= 3 ? '<span class="tag new">Νέο</span>' : ""}${v.size ? `<span>${fmtSize(v.size)}</span>` : ""}</div>
     </div><button class="star${S.fav.includes(a.id) ? " on" : ""}" data-act="fav" aria-label="${S.fav.includes(a.id) ? "Αφαίρεση από τα αγαπημένα" : "Στα αγαπημένα"}">${S.fav.includes(a.id) ? "★" : "☆"}</button></div>
     ${a.desc ? `<div class="desc" data-act="desc">${esc(a.desc)}</div>` : ""}
     <div class="acts">
       ${web ? `<button class="btn pri" data-act="open">▶ Άνοιγμα</button>` : ""}
-      <button class="btn" data-act="dl" aria-label="Κατέβασμα">⬇<span class="lbl"> Κατέβασμα</span></button>
-      <button class="btn" data-act="share" aria-label="Share">↗<span class="lbl"> Share</span></button>
+      ${a.chat ? `<button class="btn${web ? "" : " pri"}" data-act="chat" aria-label="Συζήτηση">💬<span class="lbl"> Συζήτηση</span></button>` : ""}
+      ${v.virtual ? "" : `<button class="btn" data-act="dl" aria-label="Κατέβασμα">⬇<span class="lbl"> Κατέβασμα</span></button>`}
+      ${v.virtual && !web ? "" : `<button class="btn" data-act="share" aria-label="Share">↗<span class="lbl"> Share</span></button>`}
       <button class="btn" data-act="claude">✨ Claude</button>
     </div>
     ${older.length ? `<button class="more" data-act="vers">Παλιότερες εκδόσεις (${older.length}) ▾</button>
@@ -362,6 +378,7 @@ async function shareLink(path) {
 }
 async function doShare(a, v) {
   const online = v === a.latest ? onlineOf(a) : null;
+  if (v.virtual && !online) { toast("Δεν έχει link για share"); return; }
   try {
     const url = online || (S.demo ? "https://www.dropbox.com/demo" : await shareLink(v.single ? v.files[0].p : v.path));
     const title = a.name + (v.ver ? " v" + v.ver : "");
@@ -372,13 +389,13 @@ async function doShare(a, v) {
 let claudeFor = null;
 function openClaude(a) {
   claudeFor = a; const v = a.latest;
-  $("#cWhat").innerHTML = `<b>${esc(a.name)}${v.ver ? " v" + esc(v.ver) : ""}</b><br><code>${esc(v.path)}</code>`;
+  $("#cWhat").innerHTML = `<b>${esc(a.name)}${v.ver ? " v" + esc(v.ver) : ""}</b><br><code>${esc(v.path || a.chat || onlineOf(a) || "")}</code>`;
   $("#cText").value = ""; $("#shClaude").classList.add("open"); setTimeout(() => $("#cText").focus(), 50);
 }
 async function goClaude() {
   const a = claudeFor; if (!a) return; const v = a.latest, want = $("#cText").value.trim();
-  const local = "D:\\Dropbox" + v.path.replace(/\//g, "\\");
-  const text = `Εφαρμογή: ${a.name}${v.ver ? " v" + v.ver : ""}${v.date ? " (" + v.date + ")" : ""}\nΦάκελος: ${local}\n${v.main ? "Κύριο αρχείο: " + v.main.rel + "\n" : ""}${onlineOf(a) ? "Online: " + onlineOf(a) + "\n" : ""}\nΠάρε την τελευταία έκδοση από τον φάκελο και χτίσε:\n${want || "…"}`;
+  const local = v.path ? "D:\\Dropbox" + v.path.replace(/\//g, "\\") : null;
+  const text = `Εφαρμογή: ${a.name}${v.ver ? " v" + v.ver : ""}${v.date ? " (" + v.date + ")" : ""}\n${local ? "Φάκελος: " + local + "\n" : ""}${a.chat ? (a.where || "Συζήτηση") + ": " + a.chat + "\n" : ""}${v.main ? "Κύριο αρχείο: " + v.main.rel + "\n" : ""}${onlineOf(a) ? "Online: " + onlineOf(a) + "\n" : ""}\nΠάρε την τελευταία έκδοση από τον φάκελο και χτίσε:\n${want || "…"}`;
   try { await navigator.clipboard.writeText(text); } catch (e) {}
   window.open("https://claude.ai/new?q=" + encodeURIComponent(text), "_blank", "noopener");
   $("#shClaude").classList.remove("open");
@@ -389,6 +406,7 @@ document.addEventListener("click", e => {
   if (t) {
     const a = S.apps.find(x => x.id === t.dataset.tile); if (!a) return;
     if (onlineOf(a) || a.latest.main) { doOpen(a, a.latest, true); return; }
+    if (a.chat) { window.open(a.chat, "_blank", "noopener"); return; }
     S.cat = "all"; S.q = ""; $("#q").value = ""; render();
     const c = [...document.querySelectorAll(".card")].find(x => x.dataset.id === a.id);
     if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1500); }
@@ -401,6 +419,7 @@ document.addEventListener("click", e => {
   else if (act === "dl") doDownload(a, v);
   else if (act === "share") doShare(a, v);
   else if (act === "claude") openClaude(a);
+  else if (act === "chat") window.open(a.chat, "_blank", "noopener");
   else if (act === "fav") { S.fav = S.fav.includes(a.id) ? S.fav.filter(x => x !== a.id) : [...S.fav, a.id]; LS.set("hub.fav", S.fav); const y = window.scrollY; render(); window.scrollTo(0, y); toast(S.fav.includes(a.id) ? "★ Στα αγαπημένα" : "Βγήκε από τα αγαπημένα", 1500); }
   else if (act === "vers") { const el = cardEl.querySelector(".vers"); el.classList.toggle("open"); b.textContent = el.classList.contains("open") ? `Απόκρυψη εκδόσεων ▴` : `Παλιότερες εκδόσεις (${a.versions.length - 1}) ▾`; }
   else if (act === "desc") b.classList.toggle("open");
