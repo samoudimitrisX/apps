@@ -117,7 +117,8 @@ main{padding:12px 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;
 "use strict";
 const $ = s => document.querySelector(s);
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
-const S = { cfg: LS.get("hub.cfg", { appKey: "", root: "/Apps/2026-12-04" }), auth: LS.get("hub.auth", null), cache: LS.get("hub.cache", null), cat: LS.get("hub.cat", "all"), q: "", online: {}, apps: [], busy: false, demo: /[?&]demo\b/.test(location.search) };
+const DEFAULT_KEY = "vbhba0mc5kar99u";
+const S = { cfg: Object.assign({ appKey: DEFAULT_KEY, root: "/Apps/2026-12-04" }, LS.get("hub.cfg", {})), auth: LS.get("hub.auth", null), cache: LS.get("hub.cache", null), cat: LS.get("hub.cat", "all"), q: "", online: {}, apps: [], busy: false, demo: /[?&]demo\b/.test(location.search) };
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
 const COLORS = ["#1f5fd6", "#0f766e", "#b45309", "#7c3aed", "#be123c", "#15803d", "#0369a1", "#a16207"];
 function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), ms); }
@@ -274,7 +275,7 @@ function render() {
   const list = $("#list");
   if (!S.cache) {
     list.innerHTML = S.auth ? `<div class="empty"><h2>Φόρτωση…</h2></div>`
-      : `<div class="empty"><h2>Σύνδεσε το Dropbox</h2><p>Οι εφαρμογές έρχονται από τον φάκελο <b>${esc(S.cfg.root)}</b>, πάντα στην τελευταία έκδοση.</p><p><button class="btn pri" onclick="openSettings()">Ρυθμίσεις σύνδεσης</button></p></div>`;
+      : `<div class="empty"><h2>Σύνδεσε το Dropbox</h2><p>Οι εφαρμογές έρχονται από τον φάκελο <b>${esc(S.cfg.root)}</b>, πάντα στην τελευταία έκδοση.</p><p><button class="btn pri" onclick="dbxConnect()">Σύνδεση Dropbox</button></p><p><button class="btn" onclick="openSettings()">Ρυθμίσεις</button></p></div>`;
     return;
   }
   const q = norm(S.q);
@@ -382,7 +383,7 @@ document.addEventListener("click", e => {
   else if (act === "desc") b.classList.toggle("open");
 });
 $("#q").addEventListener("input", e => { S.q = e.target.value; render(); });
-$("#bRefresh").onclick = () => S.auth || S.demo ? refresh() : openSettings();
+$("#bRefresh").onclick = () => S.auth || S.demo ? refresh() : dbxConnect();
 $("#bSettings").onclick = () => openSettings();
 function openSettings() {
   $("#sKey").value = S.cfg.appKey || ""; $("#sRoot").value = S.cfg.root;
@@ -390,7 +391,7 @@ function openSettings() {
   $("#sOut").style.display = S.auth ? "" : "none";
   $("#shSettings").classList.add("open");
 }
-window.openSettings = openSettings;
+window.openSettings = openSettings; window.dbxConnect = dbxConnect;
 function saveCfg() { S.cfg = { appKey: $("#sKey").value.trim(), root: ($("#sRoot").value.trim() || "/Apps/2026-12-04").replace(/\\/g, "/").replace(/^(?!\/)/, "/").replace(/\/$/, "") }; LS.set("hub.cfg", S.cfg); }
 $("#sConnect").onclick = () => { saveCfg(); dbxConnect(); };
 $("#sClose").onclick = () => { const oldRoot = S.cfg.root; saveCfg(); $("#shSettings").classList.remove("open"); if (S.cfg.root !== oldRoot && S.auth) { S.cache = null; LS.del("hub.cache"); render(); refresh(true); } };
@@ -400,6 +401,7 @@ $("#cGo").onclick = goClaude;
 for (const sh of document.querySelectorAll(".sheet")) sh.addEventListener("click", e => { if (e.target === sh) sh.classList.remove("open"); });
 
 (async function init() {
+  if (!S.cfg.appKey) S.cfg.appKey = DEFAULT_KEY;
   const code = new URLSearchParams(location.search).get("code");
   await loadOnline();
   if (code) { try { await dbxFinish(code); } catch (e) { toast(e.message, 5000); } }
